@@ -6,7 +6,7 @@
   },
   "servers": [
     {
-      "url": "http://localhost:8090",
+      "url": "http://localhost:8080",
       "description": "Generated server url"
     }
   ],
@@ -26,7 +26,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "minimum": 0
             }
           },
           {
@@ -36,7 +37,8 @@
             "required": true,
             "schema": {
               "type": "integer",
-              "format": "int32"
+              "format": "int32",
+              "minimum": 1
             }
           }
         ],
@@ -44,11 +46,27 @@
           "200": {
             "description": "Successful Operation",
             "content": {
-              "application/json": {}
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteBookList"
+                }
+              }
             }
           },
           "400": {
-            "description": "Invalid parameters supplied"
+            "description": "Invalid parameters supplied",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "500": {
             "description": "Internal Error"
@@ -65,7 +83,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteBook"
+                "$ref": "#/components/schemas/NoteBookRequest"
               }
             }
           },
@@ -75,18 +93,17 @@
           "201": {
             "description": "notebook created",
             "content": {
+              "application/hal+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NoteBook"
+                }
+              },
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/NoteBook"
                 }
               }
             }
-          },
-          "400": {
-            "description": "Invalid id supplied"
-          },
-          "404": {
-            "description": "notebook not found"
           },
           "409": {
             "description": "Duplicate notebook name"
@@ -118,7 +135,19 @@
         ],
         "responses": {
           "400": {
-            "description": "Invalid id supplied"
+            "description": "Invalid id supplied",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "description": "notebook not found"
@@ -157,14 +186,26 @@
           }
         ],
         "responses": {
-          "202": {
-            "description": "notebook deleted"
-          },
           "400": {
-            "description": "Invalid id supplied"
+            "description": "Invalid id supplied",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "description": "notebook not found"
+          },
+          "202": {
+            "description": "notebook deleted"
           },
           "500": {
             "description": "Internal Error"
@@ -193,7 +234,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/NoteBook"
+                "$ref": "#/components/schemas/NoteBookUpdateRequest"
               }
             }
           },
@@ -201,16 +242,25 @@
         },
         "responses": {
           "400": {
-            "description": "Invalid id supplied"
+            "description": "Invalid id supplied",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           },
           "404": {
             "description": "notebook not found"
           },
           "409": {
             "description": "Duplicate notebook name"
-          },
-          "500": {
-            "description": "Internal Error"
           },
           "202": {
             "description": "notebook updated",
@@ -221,6 +271,9 @@
                 }
               }
             }
+          },
+          "500": {
+            "description": "Internal Error"
           }
         }
       }
@@ -231,31 +284,7 @@
       "Link": {
         "type": "object",
         "properties": {
-          "rel": {
-            "type": "string"
-          },
           "href": {
-            "type": "string"
-          },
-          "hreflang": {
-            "type": "string"
-          },
-          "media": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "type": {
-            "type": "string"
-          },
-          "deprecation": {
-            "type": "string"
-          },
-          "profile": {
-            "type": "string"
-          },
-          "name": {
             "type": "string"
           }
         }
@@ -264,7 +293,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "nullable": true
           },
           "currentPrice": {
             "type": "number",
@@ -278,10 +308,67 @@
             "type": "integer",
             "format": "int32"
           },
-          "links": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Link"
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "$ref": "#/components/schemas/Link"
+              }
+            }
+          }
+        }
+      },
+      "NoteBookRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "currentPrice": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "NoteBookUpdateRequest": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "name": {
+            "type": "string"
+          },
+          "currentPrice": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "NoteBookList": {
+        "type": "object",
+        "properties": {
+          "_embedded": {
+            "type": "object",
+            "properties": {
+              "noteBookList": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/NoteBook"
+                }
+              }
+            }
+          },
+          "_links": {
+            "type": "object",
+            "properties": {
+              "self": {
+                "$ref": "#/components/schemas/Link"
+              }
             }
           }
         }
